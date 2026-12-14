@@ -1,0 +1,12 @@
+# Optional: only needed if you do not already have MongoDB installed
+services:
+  mongo:
+    image: mongo:7
+    container_name: todo_mongo
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - todo_mongo_data:/data/db
+volumes:
+  todo_mongo_data:

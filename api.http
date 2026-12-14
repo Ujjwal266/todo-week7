@@ -1,0 +1,71 @@
+### Works with VS Code "REST Client" extension or JetBrains HTTP Client
+@baseUrl = http://localhost:3000
+
+### Health check
+GET {{baseUrl}}/health
+
+### 1. CREATE (201)
+# @name createTask
+POST {{baseUrl}}/api/tasks
+Content-Type: application/json
+
+{
+  "title": "Finish REST API assignment",
+  "description": "Build CRUD endpoints with validation",
+  "dueDate": "2026-12-31T17:00:00.000Z"
+}
+
+### Save the new id for the next requests
+@taskId = {{createTask.response.body.id}}
+
+### 2. READ ALL (200)
+GET {{baseUrl}}/api/tasks
+
+### 2b. READ ALL filtered (completed)
+GET {{baseUrl}}/api/tasks?completed=true
+
+### 2c. READ ALL filtered (open)
+GET {{baseUrl}}/api/tasks?completed=false
+
+### 3. READ ONE (200)
+GET {{baseUrl}}/api/tasks/{{taskId}}
+
+### 4a. UPDATE - PATCH partial (200)
+PATCH {{baseUrl}}/api/tasks/{{taskId}}
+Content-Type: application/json
+
+{ "isCompleted": true }
+
+### 4b. UPDATE - PUT full replace (200)
+PUT {{baseUrl}}/api/tasks/{{taskId}}
+Content-Type: application/json
+
+{
+  "title": "Finish REST API assignment (updated)",
+  "description": "Full replacement",
+  "isCompleted": false,
+  "dueDate": "2027-01-15T09:00:00.000Z"
+}
+
+### 5. DELETE (200)
+DELETE {{baseUrl}}/api/tasks/{{taskId}}
+
+### ---- Error cases ----
+
+### Missing title -> 400
+POST {{baseUrl}}/api/tasks
+Content-Type: application/json
+
+{ "description": "no title" }
+
+### Unknown id -> 404
+GET {{baseUrl}}/api/tasks/64b7f0c2a1b2c3d4e5f60718
+
+### Invalid id format -> 400
+GET {{baseUrl}}/api/tasks/abc
+
+### Malformed JSON -> 400
+POST {{baseUrl}}/api/tasks
+Content-Type: application/json
+
+{ not json
